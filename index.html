@@ -3,28 +3,26 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOVRA - Social Network</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVRA</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{background:#111;padding:18px;text-align:center;border-bottom:1px solid #333}
+body{margin:0;background:#090909;color:white;font-family:Arial}
+header,nav{background:#111;padding:18px;text-align:center}
 .logo{font-size:30px;font-weight:900;color:#ff303b;letter-spacing:5px}
-nav{display:flex;justify-content:space-around;padding:15px;background:#111}
-nav a{color:white;text-decoration:none;font-size:14px}
+nav{display:flex;justify-content:space-around}
+a{color:white;text-decoration:none}
 main{max-width:550px;margin:auto;padding:15px}
-.welcome{background:linear-gradient(135deg,#260b0e,#151515);padding:22px;border-radius:15px;margin-bottom:18px}
+.card{background:#171717;border:1px solid #333;border-radius:16px;padding:17px;margin:16px 0}
 h2 span{color:#ff303b}
-.card{background:#171717;padding:16px;border-radius:15px;margin-bottom:16px;border:1px solid #292929}
-textarea{width:100%;height:85px;background:#222;color:white;border:1px solid #444;border-radius:10px;padding:12px;font-size:15px;resize:vertical}
-button{background:#ff303b;color:white;border:0;border-radius:25px;padding:12px 22px;font-weight:bold;margin-top:10px;cursor:pointer}
-.user{display:flex;align-items:center;gap:10px;font-weight:bold}
-.avatar{width:40px;height:40px;background:#4a151a;color:#ff5962;border-radius:50%;display:grid;place-items:center}
-.posttext{padding:15px 0;line-height:1.5;overflow-wrap:anywhere}
-.postart{background:linear-gradient(135deg,#411017,#101010);height:160px;border-radius:10px;display:grid;place-items:center;color:#ff4650;font-size:35px;font-weight:900;letter-spacing:5px}
-.actions{display:flex;gap:20px;color:#aaa;margin-top:15px}
-.actions span{cursor:pointer}
-footer{text-align:center;color:#777;padding:25px;font-size:12px}
+textarea{width:100%;height:85px;background:#222;color:white;padding:12px;border:1px solid #555;border-radius:10px;font-size:16px}
+button,.upload{display:inline-block;background:#ff303b;color:white;padding:12px 20px;border:0;border-radius:25px;margin-top:12px;font-weight:bold}
+.upload{background:#351216;border:1px solid #ff303b;cursor:pointer}
+input{display:none}
+.media{width:100%;max-height:400px;object-fit:contain;border-radius:12px;margin-top:12px}
+.avatar{background:#4a151a;color:#ff5962;padding:12px;border-radius:50%;margin-right:10px}
+.actions{display:flex;gap:20px;color:#ff6870;margin-top:15px}
+.posttext{padding:15px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -36,60 +34,95 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <a href="#profile">Profile</a>
 </nav>
 <main>
-<section class="welcome">
+<section class="card">
 <h2>Welcome to <span>NOVRA</span> 🔥</h2>
 <p>Your world. Your people. Your identity.</p>
 </section>
+
 <section class="card" id="create">
 <h3>Create a post</h3>
 <textarea id="caption" placeholder="What's on your mind?"></textarea>
+<br>
+<label class="upload" for="media">＋ Add Photo / Video</label>
+<input id="media" type="file" accept="image/*,video/*">
+<div id="preview"></div>
 <button onclick="createPost()">Share Post</button>
 </section>
+
 <h3>Explore Feed</h3>
 <section id="feed">
 <article class="card">
-<div class="user"><div class="avatar">N</div> NOVRA Team ✓</div>
-<div class="posttext">Welcome to NOVRA! A new social experience starts here. ❤️</div>
-<div class="postart">NOVRA</div>
-<div class="actions"><span onclick="like(this)">♡ Like 0</span><span>Comment</span><span>Share</span></div>
+<b><span class="avatar">N</span>NOVRA Team ✓</b>
+<p>Welcome to NOVRA! ❤️</p>
+<div style="background:#310b10;padding:45px;text-align:center;color:#ff303b;font-size:30px">NOVRA</div>
+<div class="actions"><span onclick="like(this)">♡ Like 0</span></div>
 </article>
 </section>
+
 <section class="card" id="profile">
-<h3>Your profile</h3>
-<div class="user"><div class="avatar">Y</div> Your NOVRA account</div>
-<p>Welcome to your new social space.</p>
+<h3>Your Profile</h3>
+<span class="avatar">Y</span> Your NOVRA account
 </section>
 </main>
-<footer>© 2026 NOVRA · Made for everyone ❤️</footer>
 <script>
+let selectedFile=null;
+const media=document.getElementById('media');
+media.onchange=()=>{
+selectedFile=media.files[0];
+const preview=document.getElementById('preview');
+preview.innerHTML='';
+if(!selectedFile)return;
+const url=URL.createObjectURL(selectedFile);
+let element;
+if(selectedFile.type.startsWith('image/')){
+element=document.createElement('img');
+}else if(selectedFile.type.startsWith('video/')){
+element=document.createElement('video');
+element.controls=true;
+}else{
+alert('Choose a photo or video');
+return;
+}
+element.src=url;
+element.className='media';
+preview.appendChild(element);
+};
 function createPost(){
-const input=document.getElementById('caption');
-const value=input.value.trim();
-if(!value){alert('Please write something first!');return;}
+const caption=document.getElementById('caption').value.trim();
+if(!caption&&!selectedFile){alert('Write something or select media');return;}
 const post=document.createElement('article');
 post.className='card';
-const user=document.createElement('div');
-user.className='user';
-user.innerHTML='<div class="avatar">Y</div> You';
-const content=document.createElement('div');
-content.className='posttext';
-content.textContent=value;
+const user=document.createElement('b');
+user.textContent='You';
+post.appendChild(user);
+if(caption){
+const p=document.createElement('p');
+p.className='posttext';
+p.textContent=caption;
+post.appendChild(p);
+}
+if(selectedFile){
+const el=document.createElement(selectedFile.type.startsWith('video/')?'video':'img');
+el.src=URL.createObjectURL(selectedFile);
+el.className='media';
+if(el.tagName==='VIDEO')el.controls=true;
+post.appendChild(el);
+}
 const actions=document.createElement('div');
 actions.className='actions';
-const likeButton=document.createElement('span');
-likeButton.textContent='♡ Like 0';
-likeButton.onclick=function(){like(this)};
-actions.appendChild(likeButton);
-actions.innerHTML+=' <span>Comment</span><span>Share</span>';
-post.append(user,content,actions);
+actions.innerHTML='<span onclick="like(this)">♡ Like 0</span>';
+post.appendChild(actions);
 document.getElementById('feed').prepend(post);
-input.value='';
+document.getElementById('caption').value='';
+document.getElementById('preview').innerHTML='';
+media.value='';
+selectedFile=null;
 }
-function like(element){
-let count=Number(element.textContent.match(/\d+/)?.[0]||0);
-let liked=element.dataset.liked==='yes';
-element.dataset.liked=liked?'no':'yes';
-element.textContent=(liked?'♡ Like ':'♥ Liked ')+(count+(liked?-1:1));
+function like(el){
+let n=Number(el.textContent.match(/\d+/)[0]);
+let liked=el.dataset.liked==='yes';
+el.dataset.liked=liked?'no':'yes';
+el.textContent=(liked?'♡ Like ':'♥ Liked ')+(n+(liked?-1:1));
 }
 </script>
 </body>
