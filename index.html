@@ -17,6 +17,7 @@ button{background:#e60016;color:white;border:0;border-radius:25px;padding:13px 2
 .secondary{background:#333}
 .hidden{display:none}
 .post{border-top:1px solid #444;margin-top:15px;padding-top:15px}
+.avatar{width:85px;height:85px;border-radius:50%;object-fit:cover;background:#333}
 </style>
 </head>
 <body>
@@ -35,7 +36,7 @@ button{background:#e60016;color:white;border:0;border-radius:25px;padding:13px 2
 <div id="login" class="hidden">
 <h3>Login to NOVRA</h3>
 <input id="loginuser" placeholder="Your username">
-<button onclick="login()">Login</button>
+<button onclick="loginUser()">Login</button>
 <p>New to NOVRA?</p>
 <button class="secondary" onclick="showSignup()">Create account</button>
 </div>
@@ -48,22 +49,48 @@ button{background:#e60016;color:white;border:0;border-radius:25px;padding:13px 2
 <p>Your world. Your people. Your identity.</p>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
+
 <div class="card">
 <h3>Create a post</h3>
 <textarea id="posttext" placeholder="What's on your mind?"></textarea>
 <button onclick="share()">Share Post</button>
 </div>
+
 <div class="card">
 <h3>Explore Feed</h3>
 <div id="feed">Welcome to NOVRA ❤️</div>
 </div>
+
 <div class="card">
 <h3>Your Profile</h3>
-<p id="profile"></p>
+<img id="avatar" class="avatar" alt="Profile photo">
+<h2 id="profileName"></h2>
+<p id="profileUser"></p>
+<p id="profileBio"></p>
+<button onclick="editProfile()">Edit Profile</button>
+
+<div id="editBox" class="hidden">
+<h3>Edit your profile</h3>
+<input id="editName" placeholder="Your name">
+<input id="editUser" placeholder="Username">
+<textarea id="editBio" placeholder="Write your bio"></textarea>
+<label>Profile photo</label>
+<input id="editPhoto" type="file" accept="image/*">
+<button onclick="saveProfile()">Save Changes</button>
+<button class="secondary" onclick="cancelEdit()">Cancel</button>
+</div>
 </div>
 </section>
 </main>
+
 <script>
+const $=id=>document.getElementById(id);
+const signupBox=$('signup'),loginBox=$('login');
+const message=$('message');
+
+function getAccounts(){
+return JSON.parse(localStorage.getItem('novra_accounts')||'{}');
+}
 function showLogin(){
 signupBox.classList.add('hidden');
 loginBox.classList.remove('hidden');
@@ -74,67 +101,120 @@ loginBox.classList.add('hidden');
 signupBox.classList.remove('hidden');
 message.textContent='';
 }
-const signupBox=document.getElementById('signup');
-const loginBox=document.getElementById('login');
-const message=document.getElementById('message');
-
 function signup(){
-let name=document.getElementById('newname').value.trim();
-let user=document.getElementById('newuser').value.trim().toLowerCase();
-if(!name||!user){message.textContent='Please enter your name and username';return}
-let accounts=JSON.parse(localStorage.getItem('novra_accounts')||'{}');
+let name=$('newname').value.trim();
+let user=$('newuser').value.trim().toLowerCase();
+if(!name||!user){message.textContent='Enter name and username';return}
+if(!/^[a-z0-9._]{3,25}$/.test(user)){
+message.textContent='Username: 3-25 letters, numbers, dots or underscores';return;
+}
+let accounts=getAccounts();
 if(accounts[user]){message.textContent='Username already exists';return}
-accounts[user]={name:name};
+accounts[user]={name,bio:'',photo:''};
 localStorage.setItem('novra_accounts',JSON.stringify(accounts));
 localStorage.setItem('novra_current',user);
 openApp(user);
 }
-function login(){
-let user=document.getElementById('loginuser').value.trim().toLowerCase();
-let accounts=JSON.parse(localStorage.getItem('novra_accounts')||'{}');
-if(!accounts[user]){message.textContent='Account not found. Please sign up first.';return}
+function loginUser(){
+let user=$('loginuser').value.trim().toLowerCase();
+let accounts=getAccounts();
+if(!accounts[user]){message.textContent='Account not found. Sign up first.';return}
 localStorage.setItem('novra_current',user);
 openApp(user);
 }
 function openApp(user){
-let accounts=JSON.parse(localStorage.getItem('novra_accounts')||'{}');
-auth.classList.add('hidden');
-app.classList.remove('hidden');
-welcome.textContent=accounts[user].name;
-profile.textContent=accounts[user].name+' (@'+user+')';
+let accounts=getAccounts();
+if(!accounts[user])return;
+$('auth').classList.add('hidden');
+$('app').classList.remove('hidden');
+$('welcome').textContent=accounts[user].name;
+showProfile(user);
 showPosts();
+}
+function showProfile(user){
+let a=getAccounts()[user];
+$('profileName').textContent=a.name;
+$('profileUser').textContent='@'+user;
+$('profileBio').textContent=a.bio||'No bio yet';
+$('avatar').src=a.photo||'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect width="100" height="100" fill="%23333"/%3E%3Ctext x="50" y="62" font-size="45" text-anchor="middle" fill="white"%3E%3F%3C/text%3E%3C/svg%3E';
+}
+function editProfile(){
+let user=localStorage.getItem('novra_current');
+let a=getAccounts()[user];
+$('editName').value=a.name;
+$('editUser').value=user;
+$('editBio').value=a.bio||'';
+$('editPhoto').value='';
+$('editBox').classList.remove('hidden');
+}
+function cancelEdit(){
+$('editBox').classList.add('hidden');
+}
+function saveProfile(){
+let oldUser=localStorage.getItem('novra_current');
+let name=$('editName').value.trim();
+let user=$('editUser').value.trim().toLowerCase();
+let bio=$('editBio').value.trim();
+if(!name||!user){alert('Name and username are required');return}
+if(!/^[a-z0-9._]{3,25}$/.test(user)){
+alert('Username must be 3-25 letters, numbers, dots or underscores');return;
+}
+let accounts=getAccounts();
+if(user!==oldUser&&accounts[user]){alert('Username already taken');return}
+let file=$('editPhoto').files[0];
+function finish(photo){
+let a=accounts[oldUser];
+delete accounts[oldUser];
+a.name=name;
+a.bio=bio;
+if(photo)a.photo=photo;
+accounts[user]=a;
+localStorage.setItem('novra_accounts',JSON.stringify(accounts));
+let posts=JSON.parse(localStorage.getItem('novra_posts')||'[]');
+posts.forEach(p=>{if(p.user===oldUser)p.user=user});
+localStorage.setItem('novra_posts',JSON.stringify(posts));
+localStorage.setItem('novra_current',user);
+$('welcome').textContent=name;
+showProfile(user);
+showPosts();
+cancelEdit();
+alert('Profile updated!');
+}
+if(file){
+if(file.size>1200000){alert('Photo must be smaller than 1.2 MB');return}
+let reader=new FileReader();
+reader.onload=()=>finish(reader.result);
+reader.readAsDataURL(file);
+}else finish(null);
 }
 function logout(){
 localStorage.removeItem('novra_current');
-app.classList.add('hidden');
-auth.classList.remove('hidden');
+$('app').classList.add('hidden');
+$('auth').classList.remove('hidden');
 showLogin();
 }
 function share(){
-let value=posttext.value.trim();
+let value=$('posttext').value.trim();
 if(!value)return alert('Write something first');
 let user=localStorage.getItem('novra_current');
 let posts=JSON.parse(localStorage.getItem('novra_posts')||'[]');
-posts.unshift({user:user,text:value});
+posts.unshift({user,text:value});
 localStorage.setItem('novra_posts',JSON.stringify(posts));
-posttext.value='';
+$('posttext').value='';
 showPosts();
 }
 function showPosts(){
 let posts=JSON.parse(localStorage.getItem('novra_posts')||'[]');
-feed.innerHTML='';
+$('feed').innerHTML='';
 posts.forEach(p=>{
 let div=document.createElement('div');
 div.className='post';
 div.textContent='@'+p.user+' — '+p.text;
-feed.appendChild(div);
+$('feed').appendChild(div);
 });
 }
 let current=localStorage.getItem('novra_current');
-if(current){
-let accounts=JSON.parse(localStorage.getItem('novra_accounts')||'{}');
-if(accounts[current])openApp(current);
-}
+if(current&&getAccounts()[current])openApp(current);
 </script>
 </body>
 </html>
