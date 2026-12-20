@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVRA - Social Network</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{background:#111;padding:18px;text-align:center;border-bottom:1px solid #333}
+.logo{font-size:30px;font-weight:900;color:#ff303b;letter-spacing:5px}
+nav{display:flex;justify-content:space-around;padding:15px;background:#111}
+nav a{color:white;text-decoration:none;font-size:14px}
+main{max-width:550px;margin:auto;padding:15px}
+.welcome{background:linear-gradient(135deg,#260b0e,#151515);padding:22px;border-radius:15px;margin-bottom:18px}
+h2 span{color:#ff303b}
+.card{background:#171717;padding:16px;border-radius:15px;margin-bottom:16px;border:1px solid #292929}
+textarea{width:100%;height:85px;background:#222;color:white;border:1px solid #444;border-radius:10px;padding:12px;font-size:15px;resize:vertical}
+button{background:#ff303b;color:white;border:0;border-radius:25px;padding:12px 22px;font-weight:bold;margin-top:10px;cursor:pointer}
+.user{display:flex;align-items:center;gap:10px;font-weight:bold}
+.avatar{width:40px;height:40px;background:#4a151a;color:#ff5962;border-radius:50%;display:grid;place-items:center}
+.posttext{padding:15px 0;line-height:1.5;overflow-wrap:anywhere}
+.postart{background:linear-gradient(135deg,#411017,#101010);height:160px;border-radius:10px;display:grid;place-items:center;color:#ff4650;font-size:35px;font-weight:900;letter-spacing:5px}
+.actions{display:flex;gap:20px;color:#aaa;margin-top:15px}
+.actions span{cursor:pointer}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="logo">NOVRA</div></header>
+<nav>
+<a href="#">Home</a>
+<a href="#create">Create</a>
+<a href="#feed">Explore</a>
+<a href="#profile">Profile</a>
+</nav>
+<main>
+<section class="welcome">
+<h2>Welcome to <span>NOVRA</span> 🔥</h2>
+<p>Your world. Your people. Your identity.</p>
+</section>
+<section class="card" id="create">
+<h3>Create a post</h3>
+<textarea id="caption" placeholder="What's on your mind?"></textarea>
+<button onclick="createPost()">Share Post</button>
+</section>
+<h3>Explore Feed</h3>
+<section id="feed">
+<article class="card">
+<div class="user"><div class="avatar">N</div> NOVRA Team ✓</div>
+<div class="posttext">Welcome to NOVRA! A new social experience starts here. ❤️</div>
+<div class="postart">NOVRA</div>
+<div class="actions"><span onclick="like(this)">♡ Like 0</span><span>Comment</span><span>Share</span></div>
+</article>
+</section>
+<section class="card" id="profile">
+<h3>Your profile</h3>
+<div class="user"><div class="avatar">Y</div> Your NOVRA account</div>
+<p>Welcome to your new social space.</p>
+</section>
+</main>
+<footer>© 2026 NOVRA · Made for everyone ❤️</footer>
+<script>
+function createPost(){
+const input=document.getElementById('caption');
+const value=input.value.trim();
+if(!value){alert('Please write something first!');return;}
+const post=document.createElement('article');
+post.className='card';
+const user=document.createElement('div');
+user.className='user';
+user.innerHTML='<div class="avatar">Y</div> You';
+const content=document.createElement('div');
+content.className='posttext';
+content.textContent=value;
+const actions=document.createElement('div');
+actions.className='actions';
+const likeButton=document.createElement('span');
+likeButton.textContent='♡ Like 0';
+likeButton.onclick=function(){like(this)};
+actions.appendChild(likeButton);
+actions.innerHTML+=' <span>Comment</span><span>Share</span>';
+post.append(user,content,actions);
+document.getElementById('feed').prepend(post);
+input.value='';
+}
+function like(element){
+let count=Number(element.textContent.match(/\d+/)?.[0]||0);
+let liked=element.dataset.liked==='yes';
+element.dataset.liked=liked?'no':'yes';
+element.textContent=(liked?'♡ Like ':'♥ Liked ')+(count+(liked?-1:1));
+}
+</script>
+</body>
+</html>
